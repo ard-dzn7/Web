@@ -1,0 +1,149 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-6 mb-3">
+        <div class="card text-white bg-danger shadow-sm h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <h5 class="card-title">Biten Ürünler (Stok = 0)</h5>
+                        <p class="card-text fs-4 fw-bold mb-2">{{ bitenler|length }} Adet</p>
+                    </div>
+                    {% if bitenler|length > 5 %}
+                    <button type="button" class="btn btn-outline-light btn-sm" data-bs-toggle="collapse" data-bs-target="#collapseBitenler">
+                        Göster / Gizle
+                    </button>
+                    {% endif %}
+                </div>
+                
+                {% if bitenler|length > 0 %}
+                <ul class="mb-0 mt-2 ps-3" style="font-size: 0.95rem; opacity: 0.9;">
+                    {% for urun in bitenler[:5] %}
+                        <li class="mb-1">
+                            {{ urun['Ürün Açıklama'] }}
+                            <a href="{{ url_for('urun_detay', id=urun.ID) }}" class="text-white ms-2" style="font-size: 0.8rem; text-decoration: underline;">Detay</a>
+                        </li>
+                    {% endfor %}
+                </ul>
+
+                {% if bitenler|length > 5 %}
+                <div class="collapse" id="collapseBitenler">
+                    <ul class="mb-0 ps-3" style="font-size: 0.95rem; opacity: 0.9;">
+                        {% for urun in bitenler[5:] %}
+                            <li class="mb-1">
+                                {{ urun['Ürün Açıklama'] }}
+                                <a href="{{ url_for('urun_detay', id=urun.ID) }}" class="text-white ms-2" style="font-size: 0.8rem; text-decoration: underline;">Detay</a>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+                {% endif %}
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6 mb-3">
+        <div class="card text-dark bg-warning shadow-sm h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <h5 class="card-title">Kritik Stok (1-5 Arası)</h5>
+                        <p class="card-text fs-4 fw-bold mb-2">{{ azalanlar|length }} Adet</p>
+                    </div>
+                    {% if azalanlar|length > 5 %}
+                    <button type="button" class="btn btn-outline-dark btn-sm" data-bs-toggle="collapse" data-bs-target="#collapseAzalanlar">
+                        Göster / Gizle
+                    </button>
+                    {% endif %}
+                </div>
+
+                {% if azalanlar|length > 0 %}
+                <ul class="mb-0 mt-2 ps-3" style="font-size: 0.95rem; opacity: 0.9;">
+                    {% for urun in azalanlar[:5] %}
+                        <li class="mb-1">
+                            {{ urun['Ürün Açıklama'] }} <span class="badge bg-dark text-warning ms-1">{{ urun.Adet }} adet</span>
+                            <a href="{{ url_for('urun_detay', id=urun.ID) }}" class="text-dark fw-bold ms-2" style="font-size: 0.8rem; text-decoration: underline;">Detay</a>
+                        </li>
+                    {% endfor %}
+                </ul>
+
+                {% if azalanlar|length > 5 %}
+                <div class="collapse" id="collapseAzalanlar">
+                    <ul class="mb-0 ps-3" style="font-size: 0.95rem; opacity: 0.9;">
+                        {% for urun in azalanlar[5:] %}
+                            <li class="mb-1">
+                                {{ urun['Ürün Açıklama'] }} <span class="badge bg-dark text-warning ms-1">{{ urun.Adet }} adet</span>
+                                <a href="{{ url_for('urun_detay', id=urun.ID) }}" class="text-dark fw-bold ms-2" style="font-size: 0.8rem; text-decoration: underline;">Detay</a>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+                {% endif %}
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card shadow-sm mb-4">
+    <div class="card-body">
+        <form method="GET" action="{{ url_for('ana_sayfa') }}" class="d-flex">
+            <input type="text" name="arama" class="form-control form-control-lg me-2" 
+                   placeholder="Ürün Adı veya ID ile ara..." 
+                   value="{{ arama_sorgusu }}">
+                   
+            <button type="submit" class="btn btn-primary btn-lg px-4">Ara</button>
+            
+            {% if arama_sorgusu %}
+                <a href="{{ url_for('ana_sayfa') }}" class="btn btn-outline-secondary btn-lg ms-2">Temizle</a>
+            {% endif %}
+        </form>
+    </div>
+</div>
+
+<div class="card shadow-sm mb-4 w-100">
+    <div class="card-header bg-white">
+        <h4 class="mb-0">Tüm Ürünler</h4>
+    </div>
+    <div class="card-body">
+        {% for cekmece, urunler in cekmeceler.items() %}
+        <h5 class="mt-4 text-primary">{{ cekmece }}</h5>
+        
+        <div class="table-responsive">
+            <table class="table table-striped table-hover align-middle" style="table-layout: fixed; width: 100%;">
+                <thead class="table-dark">
+                    <tr>
+                        <th style="width: 10%;">ID</th>
+                        <th style="width: 55%;">Ürün Adı</th>
+                        <th style="width: 15%;">Adet</th>
+                        <th style="width: 20%;">İşlem</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for urun in urunler %}
+                    <tr>
+                        <td>{{ urun.ID }}</td>
+                        <td class="text-truncate" title="{{ urun['Ürün Açıklama'] }}">{{ urun['Ürün Açıklama'] }}</td>
+                        <td>
+                            {% if urun.Adet == 0 %}
+                                <span class="badge bg-danger">Stok Yok</span>
+                            {% elif urun.Adet <= 5 %}
+                                <span class="badge bg-warning text-dark">{{ urun.Adet }}</span>
+                            {% else %}
+                                <span class="badge bg-success">{{ urun.Adet }}</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <a href="{{ url_for('urun_detay', id=urun.ID) }}" class="btn btn-sm btn-outline-primary">Detay / İşlem</a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

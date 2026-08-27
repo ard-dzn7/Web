@@ -1,0 +1,106 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="row mb-3">
+    <div class="col-12">
+        <a href="{{ url_for('ana_sayfa') }}" class="btn btn-outline-secondary btn-sm">
+            &larr; Ana Sayfaya Dön
+        </a>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card shadow-sm">
+            
+            <div class="card-header text-center py-3">
+                <h4 class="mb-1 text-primary">Stok İşlemleri</h4>
+                <span class="text-body-secondary" style="font-size: 0.95rem;">
+                    <strong>Ürün:</strong> {{ urun['Ürün Açıklama'] }} | <strong>ID:</strong> #{{ urun.ID }} | <strong>Çekmece:</strong> {{ urun.Çekmece }}
+                </span>
+            </div>
+            
+            <div class="card-body">
+                <div class="row align-items-center">
+                    
+                    <div class="col-md-6 text-center border-end py-3">
+                        <h5 class="text-body-secondary mb-3">Mevcut Stok</h5>
+                        {% if urun.Adet == 0 %}
+                            <h1 class="display-1 text-danger fw-bold mb-0">0</h1>
+                        {% elif urun.Adet <= 5 %}
+                            <h1 class="display-1 text-warning fw-bold mb-0">{{ urun.Adet }}</h1>
+                        {% else %}
+                            <h1 class="display-1 text-success fw-bold mb-0">{{ urun.Adet }}</h1>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="col-md-6 px-lg-5 py-3">
+                        <form method="POST">
+                            <label class="form-label fw-bold">Miktar Girin:</label>
+                            <div class="mb-3">
+                                <input type="number" name="miktar" class="form-control text-center form-control-lg" placeholder="Örn: 10" min="1" required>
+                            </div>
+                            
+                            <div class="d-flex gap-2">
+                                <button type="submit" name="islem_turu" value="ekle" class="btn btn-success btn-lg fw-bold shadow-sm flex-fill">
+                                    + Ekle
+                                </button>
+                                <button type="submit" name="islem_turu" value="cikar" class="btn btn-danger btn-lg fw-bold shadow-sm flex-fill">
+                                    - Düş
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                    
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-12">
+        <div class="card shadow-sm">
+            <div class="card-header">
+                <h5 class="mb-0">İşlem Geçmişi</h5>
+            </div>
+            
+            <div class="card-body p-0" style="max-height: 400px; overflow-y: auto;">
+                <table class="table table-striped table-hover align-middle mb-0 w-100">
+                    <thead class="table-dark sticky-top">
+                        <tr>
+                            <th>Kullanıcı</th>
+                            <th>Yapılan İşlem</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% if islemler %}
+                            {% for islem in islemler %}
+                            <tr>
+                                <td class="fw-bold px-4">{{ islem.username }}</td>
+                                <td>
+                                    {% if '+' in islem.islem %}
+                                        <span class="text-success fw-bold">{{ islem.islem }}</span>
+                                    {% elif '-' in islem.islem %}
+                                        <span class="text-danger fw-bold">{{ islem.islem }}</span>
+                                    {% else %}
+                                        {{ islem.islem }}
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        {% else %}
+                            <tr>
+                                <td colspan="2" class="text-center text-body-secondary py-4">
+                                    Bu ürün için henüz işlem kaydı bulunmuyor.
+                                </td>
+                            </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
