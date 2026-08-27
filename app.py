@@ -1,3 +1,4 @@
+from werkzeug.security import check_password_hash, generate_password_hash
 from flask_limiter import Limiter
 from flask_limiter.util import get_remote_address
 from flask import Flask, redirect, render_template, request, session, url_for
@@ -40,19 +41,20 @@ def login():
         
         conn = baglanti_olustur()
         cursor = conn.cursor(dictionary=True)
-        cursor.execute("SELECT * FROM kullaniciBilgisi WHERE username = %s AND password = %s", (username, password))
+        
+        cursor.execute("SELECT * FROM kullaniciBilgisi WHERE username = %s", (username,))
         kullanici = cursor.fetchone()
         cursor.close()
         conn.close()
 
-        if kullanici:
+        if kullanici and check_password_hash(kullanici['password'], password):
             session['username'] = kullanici['username']
-            session['department'] = kullanici['department'] 
             return redirect(url_for('ana_sayfa'))
         else:
             hata = "Hatalı kullanıcı adı veya şifre!"
-    
+            
     return render_template('login.html', hata=hata)
+    
 
 @app.route('/')
 @login_required
